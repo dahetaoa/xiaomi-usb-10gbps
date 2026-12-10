@@ -1,0 +1,6 @@
+id=xiaomi_usb_10g
+name=Xiaomi/Redmi USB 10Gbps Unlocker
+version=v1.0.0
+versionCode=100
+author=dahetaoa
+description=KernelSU/APatch/Magisk；面向高通平台小米与Redmi机型的USB 3.2 Gen 2（10Gbps）解锁模块，自动检测设备树物理能力并基于本机内核ABI与控制流动态合成驱动模块，不匹配即跳过，禁用或卸载后恢复

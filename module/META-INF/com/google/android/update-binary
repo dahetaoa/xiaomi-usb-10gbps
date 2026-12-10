@@ -1,0 +1,50 @@
+#!/sbin/sh
+umask 022
+ui_print() { echo "$1"; }
+
+OUTFD=$2
+ZIPFILE=$3
+
+mount /data 2>/dev/null
+
+[ -f /data/adb/magisk/util_functions.sh ] && . /data/adb/magisk/util_functions.sh
+[ -f /data/adb/ap/bin/busybox ] && export PATH="/data/adb/ap/bin:$PATH"
+[ -f /data/adb/ksu/bin/busybox ] && export PATH="/data/adb/ksu/bin:$PATH"
+
+MODID="xiaomi_usb_10g"
+[ -n "$MODPATH" ] || MODPATH="/data/adb/modules_update/$MODID"
+
+# Validate MODPATH BEFORE defining or calling any abort that removes MODPATH.
+# An invalid path must exit immediately with zero filesystem side effects.
+case "$MODPATH" in
+    ""|*..*|/xiaomi_usb_10g)
+        ui_print "! Invalid MODPATH '$MODPATH' (expected /*/xiaomi_usb_10g)"
+        exit 1
+        ;;
+    /*/xiaomi_usb_10g) ;;
+    *)
+        ui_print "! Invalid MODPATH '$MODPATH' (expected /*/xiaomi_usb_10g)"
+        exit 1
+        ;;
+esac
+
+abort() {
+    ui_print "$1"
+    case "$MODPATH" in
+        /*/xiaomi_usb_10g)
+            case "$MODPATH" in
+                *..*) ;;
+                *) rm -rf "$MODPATH" 2>/dev/null ;;
+            esac
+            ;;
+    esac
+    exit 1
+}
+
+rm -rf "$MODPATH" 2>/dev/null
+mkdir -p "$MODPATH" || abort "! Failed to create $MODPATH"
+
+unzip -o "$ZIPFILE" -d "$MODPATH" >&2 || abort "! Failed to extract module archive"
+[ -f "$MODPATH/customize.sh" ] || abort "! Missing customize.sh in module archive"
+. "$MODPATH/customize.sh"
+exit 0
