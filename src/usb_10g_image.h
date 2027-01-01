@@ -55,18 +55,28 @@ struct image_abi {
 	struct usb10g_probe_cfg probe_run_stop;
 };
 
-static int is_ksym_ident(const uint8_t *buf, size_t file_sz, size_t off, int allow_empty)
+/* Linux KSYM_NAME_LEN (512 since 6.1, accommodating Rust v0 mangled exports) */
+#define USB10G_KSYM_NAME_LEN    512U
+#define USB10G_KSYM_NS_LEN      128U
+#define USB10G_KSYM_MOD_NS_LEN  512U
+
+static inline int is_ksym_ident_char(uint8_t c)
 {
-	size_t len = 0;
+	return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+	       (c >= '0' && c <= '9') || c == '_' || c == '.' || c == '-';
+}
+
+static int is_ksym_ident(const uint8_t *buf, size_t file_sz, size_t off, size_t max_len)
+{
+	size_t len = 0, limit;
 	if (off == 0 || off >= file_sz) return 0;
-	while (off + len < file_sz && len < 128) {
+	limit = file_sz - off;
+	if (limit > max_len) limit = max_len;
+	while (len < limit) {
 		uint8_t c = buf[off + len];
-		if (c == 0) {
-			if (len == 0) return allow_empty ? 1 : 0;
-			return 1;
-		}
-		if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
-		      (c >= '0' && c <= '9') || c == '_' || c == '.' || c == '-'))
+		if (c == 0)
+			return len > 0;
+		if (!is_ksym_ident_char(c))
 			return 0;
 		if (len == 0 && (c >= '0' && c <= '9')) return 0;
 		len++;
@@ -74,12 +84,62 @@ static int is_ksym_ident(const uint8_t *buf, size_t file_sz, size_t off, int all
 	return 0;
 }
 
+/*
+ * Validate Linux EXPORT_SYMBOL_GPL_FOR_MODULES() namespace syntax:
+ *   "module:" pattern ("," pattern)*
+ *   pattern := [a-zA-Z0-9_.-]+ ["*"]
+ * Module names (e.g. 8021q) may begin with a digit, and only a single
+ * trailing '*' tail-glob per comma-separated pattern is permitted.
+ */
+static int is_ksym_module_ns(const uint8_t *buf, size_t file_sz, size_t off)
+{
+	size_t limit, pos = 7, pat_chars = 0;
+	int seen_star = 0;
+
+	if (off == 0 || off >= file_sz) return 0;
+	limit = file_sz - off;
+	if (limit > USB10G_KSYM_MOD_NS_LEN) limit = USB10G_KSYM_MOD_NS_LEN;
+	if (limit <= 7 || memcmp(buf + off, "module:", 7) != 0)
+		return 0;
+
+	while (pos < limit) {
+		uint8_t c = buf[off + pos];
+		if (c == 0)
+			return pat_chars > 0;
+		if (c == ',') {
+			if (pat_chars == 0) return 0;
+			pat_chars = 0;
+			seen_star = 0;
+		} else if (c == '*') {
+			if (pat_chars == 0 || seen_star) return 0;
+			seen_star = 1;
+		} else if (is_ksym_ident_char(c)) {
+			if (seen_star) return 0;
+			pat_chars++;
+		} else {
+			return 0;
+		}
+		pos++;
+	}
+	return 0;
+}
+
+static int is_ksym_namespace(const uint8_t *buf, size_t file_sz, size_t off)
+{
+	if (off == 0 || off >= file_sz) return 0;
+	if (buf[off] == 0) return 1;
+	if (file_sz - off >= 7 && memcmp(buf + off, "module:", 7) == 0)
+		return is_ksym_module_ns(buf, file_sz, off);
+	return is_ksym_ident(buf, file_sz, off, USB10G_KSYM_NS_LEN);
+}
+
 static int valid_ksym(const uint8_t *buf, size_t file_sz, uint64_t img_sz, size_t pos)
 {
 	int32_t vo, no, nso;
 	int64_t val, nam, ns;
 
-	if (pos + 12 > file_sz) return 0;
+	if (pos > file_sz || file_sz - pos < 12) return 0;
+	if (img_sz > UINT64_MAX - 0x1000000ULL) return 0;
 	vo = rd_le32s(buf + pos);
 	no = rd_le32s(buf + pos + 4);
 	nso = rd_le32s(buf + pos + 8);
@@ -87,11 +147,11 @@ static int valid_ksym(const uint8_t *buf, size_t file_sz, uint64_t img_sz, size_
 	nam = (int64_t)pos + 4 + no;
 	if (val < 0 || (uint64_t)val >= img_sz + 0x1000000ULL) return 0;
 	if (nam <= 0 || (size_t)nam >= file_sz) return 0;
-	if (!is_ksym_ident(buf, file_sz, (size_t)nam, 0)) return 0;
+	if (!is_ksym_ident(buf, file_sz, (size_t)nam, USB10G_KSYM_NAME_LEN)) return 0;
 	if (nso != 0) {
 		ns = (int64_t)pos + 8 + nso;
 		if (ns <= 0 || (size_t)ns >= file_sz) return 0;
-		if (!is_ksym_ident(buf, file_sz, (size_t)ns, 1)) return 0;
+		if (!is_ksym_namespace(buf, file_sz, (size_t)ns)) return 0;
 	}
 	return 1;
 }
