@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# common.sh (v1.0.0) - Shared locking, unified manifest verification, and OTA-resilient synthesis.
+# common.sh (v1.0.1) - Shared locking, unified manifest verification, and OTA-resilient synthesis.
 
 SYNTH_MANIFEST_VER="201"
 OP_LOCK_HELD=0

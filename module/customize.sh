@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# customize.sh (v1.0.0) - Xiaomi/Redmi USB 10Gbps Unlocker.
+# customize.sh (v1.0.1) - Xiaomi/Redmi USB 10Gbps Unlocker.
 
 fail_install() {
     msg="$1"
@@ -13,7 +13,7 @@ fail_install() {
 
 ui_print "==================================================="
 ui_print " Xiaomi/Redmi USB 10Gbps Unlocker                  "
-ui_print " v1.0.0 (id=xiaomi_usb_10g)                        "
+ui_print " v1.0.1 (id=xiaomi_usb_10g)                        "
 ui_print "==================================================="
 
 case "$MODPATH" in

@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# post-fs-data.sh (v1.0.0) - Guarded early-boot loader with full manifest verification.
+# post-fs-data.sh (v1.0.1) - Guarded early-boot loader with full manifest verification.
 
 MODDIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 KO_PATH="$MODDIR/generated/usb_10g_otg.ko"
@@ -14,7 +14,7 @@ if [ -f "$LOG" ]; then
 fi
 exec > "$LOG" 2>&1
 BOOT_ID="$(cat /proc/sys/kernel/random/boot_id 2>/dev/null || echo unknown)"
-echo "=== xiaomi_usb_10g post-fs-data v1.0.0 $(date) boot_id=$BOOT_ID ==="
+echo "=== xiaomi_usb_10g post-fs-data v1.0.1 $(date) boot_id=$BOOT_ID ==="
 
 if [ -e "$MODDIR/disable" ] || [ -e "$MODDIR/remove" ]; then
     echo "Module disabled or pending removal; skipping."

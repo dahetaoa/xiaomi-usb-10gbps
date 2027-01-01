@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# uninstall.sh (v1.0.0) - Mark removal, acquire exclusive lock, unload KO, and clean state.
+# uninstall.sh (v1.0.1) - Mark removal, acquire exclusive lock, unload KO, and clean state.
 
 trap '' HUP
 MODDIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"

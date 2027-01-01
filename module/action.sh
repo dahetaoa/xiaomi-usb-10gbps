@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# action.sh (v1.0.0) - One-tap live insmod/rmmod toggle + manifest-verified on-demand resynthesis.
+# action.sh (v1.0.1) - One-tap live insmod/rmmod toggle + manifest-verified on-demand resynthesis.
 
 MODDIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 KO_PATH="$MODDIR/generated/usb_10g_otg.ko"
@@ -14,7 +14,7 @@ chmod 0700 "$STATE"
 
 trap 'usb10g_release_lock "$STATE"' EXIT
 
-echo "=== Xiaomi/Redmi USB 10Gbps Unlocker (v1.0.0) ==="
+echo "=== Xiaomi/Redmi USB 10Gbps Unlocker (v1.0.1) ==="
 
 if ! usb10g_acquire_lock "$STATE"; then
     echo "ERROR: another module operation holds the module lock."

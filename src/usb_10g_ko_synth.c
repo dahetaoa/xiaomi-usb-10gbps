@@ -1,6 +1,6 @@
 /*
  * usb_10g_ko_synth.c — Standalone on-device ARM64 & host tool for the Xiaomi
- * Universal USB 3.2 Gen 2 (10Gbps) Hardware & OTG Unlocker (id=xiaomi_usb_10g, v1.0.0).
+ * Universal USB 3.2 Gen 2 (10Gbps) Hardware & OTG Unlocker (id=xiaomi_usb_10g, v1.0.1).
  *
  * Subcommands:
  *   audit-dt <fs_dir_or_dtb> [--overlay <dtbo.dtb>] [--device <codename>]

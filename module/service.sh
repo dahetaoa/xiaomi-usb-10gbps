@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# service.sh (v1.0.0) - Manifest-verified OTA auto-resynthesizer, deferred loader, and 20s boot-window fuse disarmer.
+# service.sh (v1.0.1) - Manifest-verified OTA auto-resynthesizer, deferred loader, and 20s boot-window fuse disarmer.
 
 MODDIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 KO_PATH="$MODDIR/generated/usb_10g_otg.ko"
